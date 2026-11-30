@@ -10,8 +10,8 @@ const comprobarEstado = (lista, valores, nombre) => {
     assert.equal(lista.cabeza, null, `${nombre}: cabeza vacía`);
     assert.equal(lista.cola, null, `${nombre}: cola vacía`);
   } else {
-    assert.equal(lista.cabeza.dato, valores[0], `${nombre}: cabeza`);
-    assert.equal(lista.cola.dato, valores[valores.length - 1], `${nombre}: cola`);
+    assert.deepEqual(lista.cabeza.dato, valores[0], `${nombre}: cabeza`);
+    assert.deepEqual(lista.cola.dato, valores[valores.length - 1], `${nombre}: cola`);
     assert.equal(lista.cola.siguiente, null, `${nombre}: cola terminal`);
   }
 };
@@ -51,3 +51,33 @@ alInicioVacia.recorrer((dato) => visitados.push(dato));
 assert.deepEqual(visitados, ['C', 'B', 'A'], 'recorrer ejecuta callback en orden');
 
 console.log('Pruebas de ListaEnlazada: 6 casos verificados correctamente.');
+
+// Búsqueda, inserción y eliminación: bordes de cabeza, cola y lista vacía.
+const operaciones = new ListaEnlazada();
+const dato = (id) => ({ id });
+const porId = (id) => (elemento) => elemento.id === id;
+const validar = (valores, etiqueta) => comprobarEstado(operaciones, valores, etiqueta);
+
+assert.equal(operaciones.buscar(porId(1)), null);
+assert.equal(operaciones.eliminar(porId(1)), null);
+validar([], 'operar en lista vacía');
+
+operaciones.agregarAlFinal(dato(1));
+assert.deepEqual(operaciones.eliminar(porId(1)), dato(1));
+validar([], 'eliminar único nodo');
+
+for (const id of [1, 2, 3]) operaciones.agregarAlFinal(dato(id));
+assert.deepEqual(operaciones.buscar(porId(2)), dato(2));
+assert.equal(operaciones.insertarDespuesDe(porId(3), dato(4)), true);
+validar([dato(1), dato(2), dato(3), dato(4)], 'insertar después de la cola');
+assert.deepEqual(operaciones.eliminar(porId(1)), dato(1));
+validar([dato(2), dato(3), dato(4)], 'eliminar cabeza');
+assert.deepEqual(operaciones.eliminar(porId(4)), dato(4));
+validar([dato(2), dato(3)], 'eliminar cola');
+assert.equal(operaciones.cola.siguiente, null);
+assert.equal(operaciones.eliminar(porId(99)), null);
+validar([dato(2), dato(3)], 'eliminar inexistente');
+assert.deepEqual(operaciones.eliminar(porId(2)), dato(2));
+validar([dato(3)], 'eliminar intermedio/cabeza restante');
+
+console.log('Pruebas de búsqueda, inserción y eliminación: casos borde verificados.');

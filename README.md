@@ -14,8 +14,11 @@ Desde la carpeta del proyecto:
 ```bash
 node pruebas/nodos.js
 node pruebas/lista.js
+node src/reporte.js
 ```
 
 `nodos.js` recorre manualmente las tres atenciones de Lola y calcula su costo
-total. `lista.js` comprueba inserciones al inicio y al final, recorrido,
-cabeza, cola y tamaño.
+total. `lista.js` comprueba inserciones al inicio y al final, búsqueda,
+inserción posterior, eliminación, recorrido, cabeza, cola y tamaño.
+`RegistroClinico` organiza una lista por mascota y `reporte.js` muestra los
+historiales, sus totales y la última vacunación registrada.
