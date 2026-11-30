@@ -1,4 +1,6 @@
 const Recepcion = require('./Recepcion');
+const RegistroClinico = require('./RegistroClinico');
+const Editor = require('./Editor');
 
 const minutos = (hora) => {
   const [h, m] = hora.split(':').map(Number);
@@ -22,13 +24,20 @@ const llegadas = [
 ];
 
 const recepcion = new Recepcion();
-const esperando = [];
+const registro = new RegistroClinico();
+const editor = new Editor(registro);
 const resultados = [];
+const esperando = [];
 let indiceLlegada = 0;
 let ahora = minutos(llegadas[0].hora);
 const duracionAtencion = 20;
 
-while (indiceLlegada < llegadas.length || !recepcion.urgencias.estaVacia() || !recepcion.generales.estaVacia() || esperando.length > 0) {
+while (
+  indiceLlegada < llegadas.length ||
+  !recepcion.urgencias.estaVacia() ||
+  !recepcion.generales.estaVacia() ||
+  esperando.length > 0
+) {
   while (indiceLlegada < llegadas.length && minutos(llegadas[indiceLlegada].hora) <= ahora) {
     const llegada = llegadas[indiceLlegada];
     recepcion.registrarLlegada({
@@ -40,14 +49,23 @@ while (indiceLlegada < llegadas.length || !recepcion.urgencias.estaVacia() || !r
     indiceLlegada += 1;
   }
 
-  if (esperando.length === 0 && !recepcion.urgencias.estaVacia() || esperando.length === 0 && !recepcion.generales.estaVacia()) {
+  if (esperando.length === 0 && (!recepcion.urgencias.estaVacia() || !recepcion.generales.estaVacia())) {
     const turno = recepcion.llamarSiguiente();
-    resultados.push({
-      ...turno,
-      horaAtencion: ahora,
-      espera: ahora - turno.horaLlegada,
-    });
-    esperando.push({ fin: ahora + duracionAtencion, turno });
+    if (turno) {
+      const atencion = {
+        fecha: 'Sábado',
+        hora: mostrarHora(ahora),
+        motivo: turno.motivo,
+        tipo: turno.tipo,
+        veterinario: 'Equipo médico',
+        costo: 0,
+        horaLlegada: mostrarHora(turno.horaLlegada),
+        esperaMinutos: ahora - turno.horaLlegada,
+      };
+
+      resultados.push({ ...turno, horaAtencion: ahora, espera: ahora - turno.horaLlegada });
+      esperando.push({ fin: ahora + duracionAtencion, turno, atencion });
+    }
   }
 
   if (esperando.length > 0) {
@@ -60,14 +78,26 @@ while (indiceLlegada < llegadas.length || !recepcion.urgencias.estaVacia() || !r
     }
 
     ahora = tiempoFin;
-    esperando.shift();
+    const atendida = esperando.shift();
+
+    // Simula el error de recepción, revierte la acción y registra el historial correcto.
+    if (atendida.turno.mascota === 'Luna') {
+      editor.agregar('Toby', atendida.atencion);
+      editor.deshacer();
+    }
+    editor.agregar(atendida.turno.mascota, atendida.atencion);
   } else if (indiceLlegada < llegadas.length) {
     ahora = Math.max(ahora, minutos(llegadas[indiceLlegada].hora));
   }
 }
 
+// También comprueba que llamar sin turnos devuelve un resultado seguro.
+const recepcionVacia = new Recepcion();
+const llamadaVacia = recepcionVacia.llamarSiguiente();
+if (llamadaVacia === null) console.log('Validación: sala vacía, no hay turno para llamar.');
+
 const sumas = { Urgencia: { total: 0, cantidad: 0 }, General: { total: 0, cantidad: 0 } };
-console.log('Reporte de atención (20 minutos por consulta):');
+console.log('\nReporte de atención (20 minutos por consulta):');
 for (const resultado of resultados) {
   console.log(
     `${resultado.mascota} (${resultado.tipo}) — llegó ${mostrarHora(resultado.horaLlegada)}, atendido ${mostrarHora(resultado.horaAtencion)}, espera ${resultado.espera} min`,
@@ -81,4 +111,13 @@ for (const tipo of ['Urgencia', 'General']) {
   const grupo = sumas[tipo];
   const promedio = grupo.cantidad === 0 ? 0 : grupo.total / grupo.cantidad;
   console.log(`Espera promedio ${tipo.toLowerCase()}: ${promedio} min`);
+}
+
+console.log('\nHistoriales al cierre:');
+for (const mascota of registro.obtenerMascotas()) {
+  const historial = registro.obtenerHistorial(mascota);
+  console.log(`${mascota} (${historial.obtenerTamanio()} atenciones):`);
+  historial.recorrer((atencion) => {
+    console.log(`  ${atencion.hora} — ${atencion.motivo} — ${atencion.tipo}`);
+  });
 }

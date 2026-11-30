@@ -16,6 +16,7 @@ node pruebas/nodos.js
 node pruebas/lista.js
 node src/reporte.js
 node pruebas/cola.js
+node pruebas/editor.js
 node src/simulacion.js
 ```
 
@@ -25,4 +26,7 @@ inserción posterior, eliminación, recorrido, cabeza, cola y tamaño.
 `RegistroClinico` organiza una lista por mascota y `reporte.js` muestra los
 historiales, sus totales y la última vacunación registrada.
 `Cola` implementa turnos FIFO con nodos y `Recepcion` prioriza las urgencias;
-`simulacion.js` calcula el orden de atención y los tiempos de espera.
+`Pila` y `Editor` permiten deshacer y rehacer cambios en historiales.
+`simulacion.js` calcula el orden de atención y los tiempos de espera, registra
+las atenciones al cierre de cada consulta y demuestra la corrección de un
+registro equivocado mediante deshacer.
