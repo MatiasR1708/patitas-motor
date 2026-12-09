@@ -23,22 +23,23 @@ const llegadas = [
   { hora: '9:00', mascota: 'Rocky', tipo: 'Urgencia', motivo: 'Dificultad para respirar' },
 ];
 
-const recepcion = new Recepcion();
-const registro = new RegistroClinico();
-const editor = new Editor(registro);
-const resultados = [];
-const esperando = [];
-let indiceLlegada = 0;
-let ahora = minutos(llegadas[0].hora);
-const duracionAtencion = 20;
+const ejecutarSimulacion = ({ imprimir = true } = {}) => {
+  const recepcion = new Recepcion();
+  const registro = new RegistroClinico();
+  const editor = new Editor(registro);
+  const resultados = [];
+  const esperando = [];
+  let indiceLlegada = 0;
+  let ahora = minutos(llegadas[0].hora);
+  const duracionAtencion = 20;
 
-while (
+  while (
   indiceLlegada < llegadas.length ||
   !recepcion.urgencias.estaVacia() ||
   !recepcion.generales.estaVacia() ||
   esperando.length > 0
-) {
-  while (indiceLlegada < llegadas.length && minutos(llegadas[indiceLlegada].hora) <= ahora) {
+  ) {
+    while (indiceLlegada < llegadas.length && minutos(llegadas[indiceLlegada].hora) <= ahora) {
     const llegada = llegadas[indiceLlegada];
     recepcion.registrarLlegada({
       mascota: llegada.mascota,
@@ -47,9 +48,9 @@ while (
       horaLlegada: minutos(llegada.hora),
     });
     indiceLlegada += 1;
-  }
+    }
 
-  if (esperando.length === 0 && (!recepcion.urgencias.estaVacia() || !recepcion.generales.estaVacia())) {
+    if (esperando.length === 0 && (!recepcion.urgencias.estaVacia() || !recepcion.generales.estaVacia())) {
     const turno = recepcion.llamarSiguiente();
     if (turno) {
       const atencion = {
@@ -66,9 +67,9 @@ while (
       resultados.push({ ...turno, horaAtencion: ahora, espera: ahora - turno.horaLlegada });
       esperando.push({ fin: ahora + duracionAtencion, turno, atencion });
     }
-  }
+    }
 
-  if (esperando.length > 0) {
+    if (esperando.length > 0) {
     const tiempoFin = esperando[0].fin;
     const proximaLlegada = indiceLlegada < llegadas.length ? minutos(llegadas[indiceLlegada].hora) : Infinity;
 
@@ -86,38 +87,47 @@ while (
       editor.deshacer();
     }
     editor.agregar(atendida.turno.mascota, atendida.atencion);
-  } else if (indiceLlegada < llegadas.length) {
-    ahora = Math.max(ahora, minutos(llegadas[indiceLlegada].hora));
+    } else if (indiceLlegada < llegadas.length) {
+      ahora = Math.max(ahora, minutos(llegadas[indiceLlegada].hora));
+    }
   }
-}
 
 // También comprueba que llamar sin turnos devuelve un resultado seguro.
-const recepcionVacia = new Recepcion();
-const llamadaVacia = recepcionVacia.llamarSiguiente();
-if (llamadaVacia === null) console.log('Validación: sala vacía, no hay turno para llamar.');
+  const recepcionVacia = new Recepcion();
+  const llamadaVacia = recepcionVacia.llamarSiguiente();
+  if (imprimir && llamadaVacia === null) console.log('Validación: sala vacía, no hay turno para llamar.');
 
-const sumas = { Urgencia: { total: 0, cantidad: 0 }, General: { total: 0, cantidad: 0 } };
-console.log('\nReporte de atención (20 minutos por consulta):');
-for (const resultado of resultados) {
-  console.log(
+  const sumas = { Urgencia: { total: 0, cantidad: 0 }, General: { total: 0, cantidad: 0 } };
+  if (imprimir) console.log('\nReporte de atención (20 minutos por consulta):');
+  for (const resultado of resultados) {
+    if (imprimir) console.log(
     `${resultado.mascota} (${resultado.tipo}) — llegó ${mostrarHora(resultado.horaLlegada)}, atendido ${mostrarHora(resultado.horaAtencion)}, espera ${resultado.espera} min`,
-  );
-  const grupo = resultado.tipo === 'Urgencia' ? sumas.Urgencia : sumas.General;
-  grupo.total += resultado.espera;
-  grupo.cantidad += 1;
-}
+    );
+    const grupo = resultado.tipo === 'Urgencia' ? sumas.Urgencia : sumas.General;
+    grupo.total += resultado.espera;
+    grupo.cantidad += 1;
+  }
 
-for (const tipo of ['Urgencia', 'General']) {
+  for (const tipo of ['Urgencia', 'General']) {
   const grupo = sumas[tipo];
   const promedio = grupo.cantidad === 0 ? 0 : grupo.total / grupo.cantidad;
-  console.log(`Espera promedio ${tipo.toLowerCase()}: ${promedio} min`);
-}
+  if (imprimir) console.log(`Espera promedio ${tipo.toLowerCase()}: ${promedio} min`);
+  }
 
-console.log('\nHistoriales al cierre:');
-for (const mascota of registro.obtenerMascotas()) {
-  const historial = registro.obtenerHistorial(mascota);
-  console.log(`${mascota} (${historial.obtenerTamanio()} atenciones):`);
-  historial.recorrer((atencion) => {
-    console.log(`  ${atencion.hora} — ${atencion.motivo} — ${atencion.tipo}`);
-  });
-}
+  const historiales = registro.obtenerMascotas().map((mascota) => [
+  mascota,
+  registro.obtenerHistorial(mascota).aArreglo(),
+  ]);
+  if (imprimir) {
+  console.log('\nHistoriales al cierre:');
+  for (const [mascota, atenciones] of historiales) {
+    console.log(`${mascota} (${atenciones.length} atenciones):`);
+    atenciones.forEach((atencion) => console.log(`  ${atencion.hora} — ${atencion.motivo} — ${atencion.tipo}`));
+  }
+  }
+
+  return { resultados, historiales };
+};
+
+if (require.main === module) ejecutarSimulacion();
+module.exports = { ejecutarSimulacion };

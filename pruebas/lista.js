@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const ListaEnlazada = require('../src/ListaEnlazada');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
 
 const comprobarEstado = (lista, valores, nombre) => {
   assert.deepEqual(lista.aArreglo(), valores, `${nombre}: orden de datos`);
@@ -50,7 +50,28 @@ const visitados = [];
 alInicioVacia.recorrer((dato) => visitados.push(dato));
 assert.deepEqual(visitados, ['C', 'B', 'A'], 'recorrer ejecuta callback en orden');
 
+const historialCostos = new ListaEnlazada();
+historialCostos.agregarAlFinal({ id: 'uno', costo: 10, motivo: 'Primera' });
+historialCostos.agregarAlFinal({ id: 'dos', costo: 20, motivo: 'Segunda' });
+historialCostos.agregarAlFinal({ id: 'tres', costo: 30, motivo: 'Tercera' });
+assert.equal(historialCostos.tamanioRecursivo(), 3);
+assert.equal(historialCostos.costoTotalRecursivo(), 60);
+assert.equal(historialCostos.buscarRecursivo((dato) => dato.id === 'dos').costo, 20);
+assert.equal(historialCostos.buscarRecursivo((dato) => dato.id === 'no'), null);
+const ordenInverso = [];
+historialCostos.imprimirAlReves((dato) => ordenInverso.push(dato.id));
+assert.deepEqual(ordenInverso, ['tres', 'dos', 'uno']);
+
+const listaSinDatos = new ListaEnlazada();
+assert.equal(listaSinDatos.tamanioRecursivo(), 0);
+assert.equal(listaSinDatos.costoTotalRecursivo(), 0);
+assert.equal(listaSinDatos.buscarRecursivo(() => true), null);
+const inversoVacio = [];
+listaSinDatos.imprimirAlReves((dato) => inversoVacio.push(dato));
+assert.deepEqual(inversoVacio, []);
+
 console.log('Pruebas de ListaEnlazada: 6 casos verificados correctamente.');
+console.log('Métodos recursivos de lista: casos normal y vacío verificados.');
 
 // Búsqueda, inserción y eliminación: bordes de cabeza, cola y lista vacía.
 const operaciones = new ListaEnlazada();

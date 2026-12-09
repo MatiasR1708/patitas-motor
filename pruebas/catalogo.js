@@ -9,10 +9,10 @@ const {
   precioPaquete,
   serviciosEnRango,
   agregarOftalmologia,
-} = require('../src/operacionesCatalogo');
+} = require('../src/dominio/operacionesCatalogo');
 
 assert.equal(contarServicios(catalogoOriginal), 9);
-assert.equal(profundidad(catalogoOriginal), 4); // Patitas raíz incluida.
+assert.equal(profundidad(catalogoOriginal), 4); // Catálogo reconstruido: rama cirugías profunda.
 assert.deepEqual(rutaDeServicio(catalogoOriginal, 'Gata'), [
   'Patitas', 'Cirugías', 'Esterilización', 'Gata',
 ]);

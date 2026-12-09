@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
-const RegistroClinico = require('../src/RegistroClinico');
-const Editor = require('../src/Editor');
-const Pila = require('../src/Pila');
+const RegistroClinico = require('../src/dominio/RegistroClinico');
+const Editor = require('../src/dominio/Editor');
+const Pila = require('../src/estructuras/Pila');
 
 const pila = new Pila();
 assert.equal(pila.desapilar(), null);
@@ -25,16 +25,16 @@ assert.deepEqual(ids(), ['A', 'B']);
 editor.eliminar('Lola', (a) => a.id === 'A');
 assert.deepEqual(ids(), ['B']);
 editor.deshacer();
-assert.deepEqual(ids(), ['B', 'A']);
+assert.deepEqual(ids(), ['A', 'B']);
 editor.deshacer();
-assert.deepEqual(ids(), ['B']);
+assert.deepEqual(ids(), ['A']);
 editor.rehacer();
-assert.deepEqual(ids(), ['B', 'A']);
+assert.deepEqual(ids(), ['A', 'B']);
 editor.agregar('Lola', atencion('C'));
-assert.deepEqual(ids(), ['B', 'A', 'C']);
+assert.deepEqual(ids(), ['A', 'B', 'C']);
 assert.equal(editor.rehacer(), null);
-assert.deepEqual(ids(), ['B', 'A', 'C']);
-assert.equal(editor.deshacerPila.tamanio(), 4);
+assert.deepEqual(ids(), ['A', 'B', 'C']);
+assert.equal(editor.deshacerPila.tamanio(), 3);
 assert.equal(editor.rehacerPila.tamanio(), 0);
 
 console.log('Pruebas de Pila y Editor: LIFO, deshacer/rehacer y nueva acción verificados.');

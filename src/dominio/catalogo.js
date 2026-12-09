@@ -44,8 +44,13 @@ const catalogo = {
               categorias: [],
             },
             {
+              nombre: 'Perra',
+              servicios: [{ nombre: 'Perra', precio: 350000 }],
+              categorias: [],
+            },
+            {
               nombre: 'Con anestesia',
-              servicios: [{ nombre: 'Con anestesia', precio: 90000 }],
+              servicios: [{ nombre: 'Con anestesia', precio: 150000 }],
               categorias: [],
             },
           ],
@@ -56,7 +61,6 @@ const catalogo = {
       nombre: 'Vacunación',
       servicios: [
         { nombre: 'Triple felina', precio: 85000 },
-        { nombre: 'Vacuna antirrábica', precio: 65000 },
       ],
       categorias: [],
     },
